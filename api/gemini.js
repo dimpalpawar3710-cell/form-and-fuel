@@ -28,8 +28,12 @@ export default async function handler(req, res) {
     });
 
     const data = await upstream.json();
+    if (!upstream.ok) {
+      console.error('Gemini API error:', upstream.status, JSON.stringify(data));
+    }
     return res.status(upstream.status).json(data);
   } catch (err) {
+    console.error('Proxy error:', err);
     return res.status(500).json({
       error: 'Failed to reach Gemini API',
       details: err?.message || 'Unknown error'
