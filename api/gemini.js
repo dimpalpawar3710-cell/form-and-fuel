@@ -20,11 +20,20 @@ export default async function handler(req, res) {
   const model = 'gemini-3.5-flash';
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
+  // Speed up replies by keeping thinking minimal for conversational coaching
+  const requestBody = {
+    ...(req.body || {}),
+    generationConfig: {
+      ...(req.body?.generationConfig || {}),
+      thinkingConfig: { thinkingBudget: 0 }
+    }
+  };
+
   try {
     const upstream = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req.body || {})
+      body: JSON.stringify(requestBody)
     });
 
     const data = await upstream.json();
