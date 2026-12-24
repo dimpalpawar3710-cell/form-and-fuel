@@ -389,7 +389,12 @@
             body: JSON.stringify(payload)
           });
           if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
+            let errDetail = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              errDetail = errJson?.error?.message || errJson?.error || errDetail;
+            } catch (_) {}
+            throw new Error(errDetail);
           }
           const json = await res.json();
           const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -1250,7 +1255,7 @@ Give practical, safe, concise advice tailored specifically to their question and
       } catch (err) {
         state.chatHistory.push({
           role: 'ai',
-          text: 'I could not connect to the AI coach service right now. Please check your internet connection and send your message again.'
+          text: `AI error: ${err?.message || 'Could not connect. Check your internet and try again.'}`
         });
       } finally {
         state.chatLoading = false;
