@@ -159,9 +159,8 @@
     // =========================================================================
     // CONFIG & DEFAULT STATE
     // =========================================================================
-    const apiKey = ""; // Provided automatically by runtime for gemini-3-flash-preview
+    const AI_PROXY_URL = "/api/gemini"; // Backend proxy that securely holds your Gemini API key
     const STORAGE_KEY = 'form_and_fuel_state_v1';
-    const API_KEY_STORAGE = 'form_and_fuel_gemini_key';
 
     // Exercise Library for See & Learn (YouTube form tutorials + cues)
     const DEFAULT_EXERCISES = [
@@ -224,58 +223,6 @@
 
     // In-memory store for user-attached local exercise videos (object URLs)
     const localExerciseVideos = {};
-
-    function getActiveApiKey() {
-      try {
-        return localStorage.getItem(API_KEY_STORAGE) || apiKey || "";
-      } catch {
-        return apiKey || "";
-      }
-    }
-
-    function openApiKeyModal() {
-      const current = getActiveApiKey();
-      openModal(`
-        <div onclick="closeModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
-        <div class="relative bg-card border-t border-borderSubtle rounded-t-[28px] p-5 max-w-lg mx-auto w-full safe-bottom animate-slide-sheet space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-textPrimary">AI Connection Settings</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-bg border border-borderSubtle flex items-center justify-center text-textMuted">✕</button>
-          </div>
-          <p class="text-xs text-textMuted leading-relaxed">
-            Form & Fuel uses <strong class="text-textPrimary">Gemini 3 Flash</strong> for real photo validation and coaching chat. If the preview or your phone blocks internet access without a key, paste your free key from Google AI Studio below.
-          </p>
-          <input id="apiKeyInput" type="password" value="${escapeHtml(current)}" placeholder="AIza..."
-            class="w-full bg-bg border border-borderSubtle rounded-2xl px-4 py-3 text-sm text-textPrimary focus:outline-none focus:border-stoneAccent placeholder:text-[#55555E]" />
-          <div class="flex gap-2.5">
-            <button onclick="saveApiKey()" class="flex-1 py-3.5 rounded-2xl bg-stoneAccent text-[#111113] font-semibold text-sm">
-              Save Key
-            </button>
-            <button onclick="clearApiKey()" class="px-4 py-3.5 rounded-2xl bg-bg border border-borderSubtle text-textMuted text-xs font-medium hover:text-textPrimary">
-              Clear
-            </button>
-          </div>
-          <p class="text-[11px] text-textMuted text-center">Stored locally on your device only.</p>
-        </div>
-      `);
-    }
-
-    function saveApiKey() {
-      const val = document.getElementById('apiKeyInput')?.value?.trim() || '';
-      try {
-        localStorage.setItem(API_KEY_STORAGE, val);
-      } catch {}
-      closeModal();
-      showToast(val ? 'API key saved locally' : 'Cleared custom API key');
-    }
-
-    function clearApiKey() {
-      try {
-        localStorage.removeItem(API_KEY_STORAGE);
-      } catch {}
-      closeModal();
-      showToast('API key cleared');
-    }
 
     function handleLocalVideoUpload(event, exerciseId) {
       const file = event.target.files?.[0];
@@ -419,50 +366,9 @@
     }
 
     // =========================================================================
-    // UI HELPERS
-    // =========================================================================
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      document.getElementById('toastText').textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function parseDataUrl(dataUrl) {
-      if (!dataUrl || !dataUrl.includes(',')) return null;
-      const [meta, data] = dataUrl.split(',');
-      const mimeMatch = meta.match(/data:(.*?);base64/);
-      return {
-        mimeType: mimeMatch ? mimeMatch[1] : 'image/jpeg',
-        data
-      };
-    }
-
-    function openModal(html) {
-      const mc = document.getElementById('modalContainer');
-      mc.classList.remove('hidden');
-      mc.innerHTML = html;
-    }
-
-    function closeModal() {
-      const mc = document.getElementById('modalContainer');
-      mc.classList.add('hidden');
-      mc.innerHTML = '';
-    }
-
-    // =========================================================================
-    // REAL GEMINI API HELPERS (NO CANNED FALLBACKS)
+    // REAL GEMINI API HELPERS (ROUTED THROUGH BACKEND PROXY)
     // =========================================================================
     async function callGemini({ contents, systemInstruction, responseMimeType, responseSchema }) {
-      const key = getActiveApiKey();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${key}`;
       const payload = { contents };
       if (systemInstruction) {
         payload.systemInstruction = { parts: [{ text: systemInstruction }] };
@@ -477,7 +383,7 @@
       let lastError = null;
       for (let i = 0; i <= delays.length; i++) {
         try {
-          const res = await fetch(url, {
+          const res = await fetch(AI_PROXY_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -717,9 +623,35 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
-        state.user[key] = e.target.result;
-        render();
-        showToast('Photo added');
+        const img = new Image();
+        img.onload = () => {
+          // Resize and compress photo so it never exceeds Vercel's 4.5MB limit
+          const maxDim = 1024;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          state.user[key] = canvas.toDataURL('image/jpeg', 0.78);
+          render();
+          showToast('Photo added');
+        };
+        img.onerror = () => {
+          state.user[key] = e.target.result;
+          render();
+          showToast('Photo added');
+        };
+        img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
@@ -922,9 +854,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
               <p class="text-xs text-textMuted mt-0.5">${escapeHtml(state.user.target)} focus • ${escapeHtml(state.user.weight || 72)} kg</p>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="openApiKeyModal()" class="text-xs font-medium text-textMuted px-3 py-1.5 rounded-full bg-card border border-borderSubtle hover:text-textPrimary transition">
-                AI Key
-              </button>
               <button onclick="state.screen='onboarding'; render();" class="text-xs font-medium text-textMuted px-3 py-1.5 rounded-full bg-card border border-borderSubtle hover:text-textPrimary transition">
                 Profile
               </button>
@@ -1216,7 +1145,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
               <p class="text-[11px] text-textMuted">Personalized to your stats, diet & limitations</p>
             </div>
             <div class="flex items-center gap-3">
-              <button onclick="openApiKeyModal()" class="text-[11px] font-medium text-textMuted hover:text-textPrimary">AI Key</button>
               ${state.chatHistory.length ? `<button onclick="state.chatHistory=[]; saveState(); render();" class="text-[11px] text-textMuted hover:text-textPrimary">Clear</button>` : ''}
             </div>
           </div>
@@ -1448,6 +1376,50 @@ Give practical, safe, concise advice tailored specifically to their question and
           }
         }
       });
+    }
+
+    // =========================================================================
+    // UTILITY HELPERS (escapeHtml, parseDataUrl, modal, toast)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseDataUrl(dataUrl) {
+      if (!dataUrl || typeof dataUrl !== 'string') return null;
+      const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+      if (!match) return null;
+      return { mimeType: match[1], data: match[2] };
+    }
+
+    function openModal(html) {
+      const container = document.getElementById('modalContainer');
+      if (!container) return;
+      container.innerHTML = html;
+      container.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const container = document.getElementById('modalContainer');
+      if (!container) return;
+      container.classList.add('hidden');
+      container.innerHTML = '';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toastText');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
     }
 
     // Boot
