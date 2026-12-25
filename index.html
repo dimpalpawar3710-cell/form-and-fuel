@@ -794,33 +794,23 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
           state.user.aiAssessment = result;
           body.innerHTML = `
             <div class="text-left space-y-4">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-emeraldMuted/15 border border-emeraldMuted/40 flex items-center justify-center shrink-0 text-emeraldMuted">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-full bg-emeraldMuted/15 border border-emeraldMuted/30 flex items-center justify-center shrink-0 text-emeraldMuted">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>
                 <div>
-                  <h3 class="text-base font-bold text-textPrimary">Realistic assessment ready</h3>
-                  <p class="text-xs text-textMuted">${escapeHtml(result.feasibility || 'Sustainable & achievable')}</p>
+                  <h3 class="text-base font-bold text-textPrimary">Your honest assessment</h3>
+                  <p class="text-xs text-textMuted mt-0.5">${escapeHtml(result.feasibility || 'Realistic & sustainable')}</p>
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-3">
-                <div class="bg-bg border border-borderSubtle rounded-2xl p-3.5">
-                  <div class="text-[11px] text-textMuted">Estimated Timeline</div>
-                  <div class="text-base font-bold text-textPrimary mt-0.5">${escapeHtml(result.timelineRange || '12–20 weeks')}</div>
-                </div>
-                <div class="bg-bg border border-borderSubtle rounded-2xl p-3.5">
-                  <div class="text-[11px] text-textMuted">Primary Focus</div>
-                  <div class="text-base font-bold text-emeraldMuted mt-0.5">${escapeHtml(state.user.target)}</div>
-                </div>
+              <div class="bg-bg border border-borderSubtle rounded-2xl p-3.5 text-xs text-textPrimary leading-relaxed space-y-2">
+                <p><span class="text-textMuted font-medium">Estimated timeline:</span> <span class="font-semibold">${escapeHtml(result.timelineRange || '8–16 weeks')}</span></p>
+                <p class="text-textMuted">${escapeHtml(result.focusAdvice || result.reason)}</p>
               </div>
 
-              <div class="bg-bg border border-borderSubtle rounded-2xl p-3.5 text-xs text-textMuted leading-relaxed">
-                ${escapeHtml(result.focusAdvice || result.reason)}
-              </div>
-
-              <button onclick="enterMainApp();" class="w-full py-3.5 rounded-2xl bg-stoneAccent text-[#111113] font-semibold text-sm hover:opacity-95 transition">
-                Open today’s plan
+              <button onclick="enterMainApp();" class="w-full py-3.5 rounded-2xl bg-stoneAccent text-white font-semibold text-sm hover:opacity-95 transition">
+                Enter my plan
               </button>
             </div>
           `;
@@ -1250,12 +1240,17 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
 
       state.chatHistory.push({ role: 'user', text });
       state.chatLoading = true;
+      saveState();
       render();
 
-      const mealsSummary = state.meals.map(m => `${m.title}: ${m.subtitle} (${m.calories} kcal, ${m.protein}g P)`).join('; ');
-      const workoutSummary = state.workouts.map(w => `${w.name} (${w.detail})${w.done ? ' [done]' : ''}`).join(', ');
+      const mealsSummary = state.meals.map(m => `${m.title}: ${m.subtitle} (${m.calories} kcal, ${m.logged ? 'logged' : 'not logged'})`).join('; ');
+      const workoutSummary = state.workouts.map(w => `${w.name} (${w.detail}, ${w.done ? 'done' : 'pending'})`).join('; ');
 
-      const systemInstruction = `You are Form & Fuel's expert personal fitness and nutrition coach. Respond naturally, thoughtfully, and directly like ChatGPT or Claude — never use robotic or canned phrases like "Great question!".
+      const systemInstruction = `You are Form & Fuel's expert personal fitness and nutrition coach. Respond naturally, thoughtfully, and directly like a real human coach — never use robotic or canned phrases like "Great question!".
+Formatting rules:
+- Write in clean, natural plain text.
+- NEVER use markdown asterisks (* or **), hashtags (#), or raw formatting symbols.
+- Use short paragraphs or simple line breaks with dashes (-) or numbers (1., 2.) only when helpful.
 User Profile:
 - Age: ${state.user.age || 'Not set'}
 - Weight: ${state.user.weight || 'Not set'} kg
@@ -1275,7 +1270,13 @@ Give practical, safe, concise advice tailored specifically to their question and
 
       try {
         const reply = await callGemini({ contents, systemInstruction });
-        state.chatHistory.push({ role: 'ai', text: reply.trim() });
+        const cleanReply = reply
+          .replace(/^#+\s*/gm, '')
+          .replace(/\*\*(.*?)\*\*/g, '$1')
+          .replace(/\*(.*?)\*/g, '$1')
+          .replace(/[*#]/g, '')
+          .trim();
+        state.chatHistory.push({ role: 'ai', text: cleanReply });
       } catch (err) {
         state.chatHistory.push({
           role: 'ai',
