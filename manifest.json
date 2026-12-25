@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "description": "Your personal AI-powered fitness and nutrition coaching app.",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Form &amp; Fuel",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Form &amp; Fuel",
+  "start_url": "/",
+  "theme_color": "#F05C93"
+}
