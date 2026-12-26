@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.form_and_fuel_omega.twa",
+        "sha256_cert_fingerprints": ["FA:75:5E:59:5F:DA:45:F2:0F:89:31:E5:B3:C8:AC:70:DE:30:BC:C1:6A:7E:82:49:1C:DE:0D:A2:8D:17:23:2F"]
+      }
+    }]
