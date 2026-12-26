@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Form & Fuel" />
   <meta name="description" content="Your personal AI-powered fitness and nutrition coaching app." />
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;Form &amp; Fuel&quot;,&quot;short_name&quot;:&quot;Form &amp; Fuel&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%23F7F7F5&quot;,&quot;theme_color&quot;:&quot;%23F05C93&quot;}" />
   <title>Form & Fuel</title>
 
   <!-- Fonts: Outfit / Fredoka-style bold rounded headings & Plus Jakarta Sans body -->
@@ -130,38 +130,46 @@
 
     <!-- Bottom Tab Bar (hidden during onboarding) -->
     <nav id="bottomNav" class="hidden shrink-0 bg-[#F5F1E9]/95 backdrop-blur-md border-t border-borderSubtle safe-bottom z-30 shadow-[0_-4px_20px_rgba(35,33,30,0.04)]">
-      <div class="max-w-lg mx-auto grid grid-cols-4 px-2 pt-2">
+      <div class="max-w-lg mx-auto grid grid-cols-5 px-1 pt-2">
         <button onclick="switchTab('plan')" data-tab="plan" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl transition-colors">
-          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="3.5"/>
             <line x1="16" y1="2" x2="16" y2="6"/>
             <line x1="8" y1="2" x2="8" y2="6"/>
             <line x1="3" y1="10" x2="21" y2="10"/>
           </svg>
-          <span class="text-[11px] font-medium">Plan</span>
+          <span class="text-[10px] font-medium">Plan</span>
         </button>
 
         <button onclick="switchTab('learn')" data-tab="learn" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl transition-colors">
-          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="4" width="20" height="16" rx="3.5"/>
             <polygon points="10 9 15.5 12 10 15 10 9" fill="currentColor" stroke="none"/>
           </svg>
-          <span class="text-[11px] font-medium">See & Learn</span>
+          <span class="text-[10px] font-medium">Learn</span>
         </button>
 
         <button onclick="switchTab('ask')" data-tab="ask" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl transition-colors">
-          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
           </svg>
-          <span class="text-[11px] font-medium">Ask</span>
+          <span class="text-[10px] font-medium">Ask</span>
         </button>
 
         <button onclick="switchTab('progress')" data-tab="progress" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl transition-colors">
-          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 3v18h18"/>
             <path d="M7 15l4-4 3 3 6-6"/>
           </svg>
-          <span class="text-[11px] font-medium">Progress</span>
+          <span class="text-[10px] font-medium">Progress</span>
+        </button>
+
+        <button onclick="switchTab('edit')" data-tab="edit" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl transition-colors">
+          <svg class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span class="text-[10px] font-medium">Edit</span>
         </button>
       </div>
     </nav>
@@ -186,63 +194,62 @@
       {
         id: 'breakfast',
         title: 'Breakfast',
-        subtitle: 'Greek yogurt bowl with oats & berries',
-        calories: 440,
-        protein: 32,
-        carbs: 52,
-        fat: 11,
+        subtitle: 'Boiled eggs, oats & banana',
+        calories: 450,
+        protein: 24,
+        carbs: 58,
+        fat: 14,
         logged: false,
         ingredients: [
-          { name: 'Plain Greek yogurt', qty: '200g', kcal: 150 },
-          { name: 'Rolled oats', qty: '45g', kcal: 170 },
-          { name: 'Mixed berries', qty: '80g', kcal: 45 },
-          { name: 'Chia seeds', qty: '1 tbsp', kcal: 75 }
+          { name: 'Whole eggs (boiled/omelet)', qty: '3 eggs', kcal: 210 },
+          { name: 'Plain oats', qty: '40g', kcal: 150 },
+          { name: 'Medium banana', qty: '1', kcal: 90 }
         ]
       },
       {
         id: 'lunch',
         title: 'Lunch',
-        subtitle: 'Grilled chicken, rice & roasted veggies',
-        calories: 620,
-        protein: 48,
-        carbs: 62,
-        fat: 18,
+        subtitle: 'Home-style chicken curry, rice & salad',
+        calories: 610,
+        protein: 45,
+        carbs: 65,
+        fat: 16,
         logged: false,
         ingredients: [
-          { name: 'Grilled chicken breast', qty: '160g', kcal: 265 },
-          { name: 'Cooked basmati rice', qty: '180g', kcal: 235 },
-          { name: 'Broccoli & peppers', qty: '150g', kcal: 55 },
-          { name: 'Olive oil drizzle', qty: '1/2 tbsp', kcal: 65 }
+          { name: 'Boneless chicken breast/thigh', qty: '170g', kcal: 280 },
+          { name: 'Cooked rice', qty: '200g', kcal: 260 },
+          { name: 'Cucumber & onion salad', qty: '1 bowl', kcal: 40 },
+          { name: 'Cooking oil', qty: '1 tsp', kcal: 30 }
         ]
       },
       {
         id: 'snack',
         title: 'Snack',
-        subtitle: 'Whey protein shake & banana',
-        calories: 245,
-        protein: 27,
-        carbs: 29,
-        fat: 2,
+        subtitle: 'Peanut butter toast & banana',
+        calories: 320,
+        protein: 12,
+        carbs: 38,
+        fat: 14,
         logged: false,
         ingredients: [
-          { name: 'Whey protein powder', qty: '1 scoop', kcal: 120 },
-          { name: 'Medium banana', qty: '1', kcal: 105 },
-          { name: 'Water or almond milk', qty: '250ml', kcal: 20 }
+          { name: 'Whole wheat bread / chapati', qty: '2 slices', kcal: 140 },
+          { name: 'Peanut butter', qty: '1 tbsp', kcal: 95 },
+          { name: 'Banana', qty: '1', kcal: 85 }
         ]
       },
       {
         id: 'dinner',
         title: 'Dinner',
-        subtitle: 'Paneer or tofu stir-fry with whole wheat roti',
+        subtitle: 'Paneer bhurji or dal with roti/bhakri',
         calories: 560,
-        protein: 36,
-        carbs: 48,
+        protein: 32,
+        carbs: 52,
         fat: 22,
         logged: false,
         ingredients: [
-          { name: 'Low-fat paneer / firm tofu', qty: '150g', kcal: 280 },
-          { name: 'Whole wheat roti', qty: '2 small', kcal: 180 },
-          { name: 'Stir-fry vegetables', qty: '150g', kcal: 100 }
+          { name: 'Paneer (or thick dal)', qty: '150g', kcal: 320 },
+          { name: 'Whole wheat roti / bhakri', qty: '2', kcal: 180 },
+          { name: 'Mixed sabzi', qty: '1 bowl', kcal: 60 }
         ]
       }
     ];
@@ -308,6 +315,7 @@
 
     const localExerciseVideos = {};
     let projectionChartInstance = null;
+    let aiEditLoading = false;
 
     function getDefaultState() {
       return {
@@ -328,7 +336,7 @@
           goalPhoto: null,
           aiAssessment: null
         },
-        meals: DEFAULT_MEALS.map(m => ({ ...m })),
+        meals: DEFAULT_MEALS.map(m => ({ ...m, ingredients: m.ingredients.map(i => ({ ...i })) })),
         workouts: DEFAULT_WORKOUTS.map(w => ({ ...w })),
         weeklyLog: [
           { day: 'Mon', done: true, label: 'Completed' },
@@ -424,6 +432,8 @@
         } else if (state.activeTab === 'progress') {
           viewport.innerHTML = renderProgressScreen();
           setTimeout(initProjectionChart, 50);
+        } else if (state.activeTab === 'edit') {
+          viewport.innerHTML = renderEditScreen();
         }
       }
     }
@@ -459,23 +469,19 @@
     }
 
     // =========================================================================
-    // WELCOME SCREEN (Inspired by Playful Coral-Pink & Cream Onboarding)
+    // WELCOME SCREEN
     // =========================================================================
     function renderWelcomeScreen() {
       return `
         <div class="h-full min-h-[100dvh] flex flex-col bg-bg animate-fade-up overflow-hidden">
-          <!-- Top Coral-Pink Banner covering top half of screen -->
           <div class="relative h-[52vh] min-h-[340px] bg-[#E83A76] pt-6 pb-16 px-4 flex flex-col items-center justify-center overflow-hidden">
             <img src="https://raw.githubusercontent.com/dimpalpawar3710-cell/form-and-fuel/main/hero.png.png" alt="Form & Fuel Athlete"
               class="w-full max-w-[330px] h-full object-contain object-bottom drop-shadow-sm select-none pointer-events-none" />
-
-            <!-- Curved Matte Off-White Bottom Cutout -->
             <svg class="absolute bottom-0 left-0 w-full h-16 text-bg" viewBox="0 0 400 60" preserveAspectRatio="none">
               <path d="M0,60 L0,48 Q200,-18 400,48 L400,60 Z" fill="currentColor"/>
             </svg>
           </div>
 
-          <!-- Floating Black Star Emblem -->
           <div class="-mt-12 relative z-10 flex justify-center">
             <div class="w-16 h-16 rounded-2xl bg-[#18181B] shadow-xl flex items-center justify-center border-4 border-bg">
               <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
@@ -484,7 +490,6 @@
             </div>
           </div>
 
-          <!-- Content Area -->
           <div class="flex-1 flex flex-col items-center justify-between px-6 pt-4 pb-8 text-center">
             <div class="space-y-2.5 max-w-[320px]">
               <span class="inline-block px-3 py-1 rounded-full bg-stoneAccent/15 text-stoneAccent text-[11px] font-bold tracking-wide">
@@ -506,7 +511,6 @@
                   <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
                 </svg>
               </button>
-              <!-- Minimal Step Indicator -->
               <div class="flex items-center gap-1.5 pt-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-borderSubtle"></span>
                 <span class="w-1.5 h-1.5 rounded-full bg-borderSubtle"></span>
@@ -538,7 +542,6 @@
             Share your baseline details so our coach can assess a realistic, healthy timeline for your goal.
           </p>
 
-          <!-- Stats Grid -->
           <div class="grid grid-cols-3 gap-3">
             <div class="bg-card border border-borderSubtle rounded-2xl p-3.5">
               <label class="block text-[11px] font-medium text-textMuted mb-1">Age</label>
@@ -560,7 +563,6 @@
             </div>
           </div>
 
-          <!-- Current Diet -->
           <div class="bg-card border border-borderSubtle rounded-2xl p-4">
             <label class="block text-xs font-medium text-textMuted mb-1.5">Current diet style</label>
             <select onchange="state.user.diet=this.value" class="w-full bg-card text-textPrimary text-sm font-medium focus:outline-none">
@@ -570,7 +572,6 @@
             </select>
           </div>
 
-          <!-- Primary Target -->
           <div>
             <div class="text-xs font-medium text-textMuted mb-2">Primary target</div>
             <div class="grid grid-cols-3 gap-2.5">
@@ -586,7 +587,6 @@
             </div>
           </div>
 
-          <!-- Injuries -->
           <div class="bg-card border border-borderSubtle rounded-2xl p-4">
             <label class="block text-xs font-medium text-textMuted mb-1.5">Injuries or physical limitations</label>
             <input type="text" value="${escapeHtml(u.injuries)}" oninput="state.user.injuries=this.value"
@@ -594,7 +594,6 @@
               class="w-full bg-transparent text-textPrimary text-sm font-medium focus:outline-none placeholder:text-[#4E4E55]" />
           </div>
 
-          <!-- Photo Uploads -->
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-medium text-textMuted">Physique photos (validated by AI)</span>
@@ -622,7 +621,6 @@
             </div>
           </div>
 
-          <!-- Submit Button -->
           <div class="pt-2 space-y-2.5">
             <button onclick="runOnboardingAnalysis(false)" class="w-full py-4 rounded-2xl bg-stoneAccent text-white font-semibold text-[15px] shadow-md shadow-stoneAccent/25 hover:opacity-95 active:scale-[0.99] transition">
               Analyze & build my plan
@@ -642,7 +640,6 @@
       reader.onload = e => {
         const img = new Image();
         img.onload = () => {
-          // Resize and compress photo so it never exceeds Vercel's 4.5MB limit
           const maxDim = 1024;
           let { width, height } = img;
           if (width > maxDim || height > maxDim) {
@@ -673,7 +670,6 @@
       reader.readAsDataURL(file);
     }
 
-    // Real Multimodal Gemini Photo Validation & Assessment
     async function runOnboardingAnalysis(skipPhotos) {
       const age = state.user.age || 26;
       const weight = state.user.weight || 72;
@@ -762,7 +758,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
         if (!body) return;
 
         if (!result.valid) {
-          // EXPLICIT REJECTION UI for non-physique images
           body.innerHTML = `
             <div class="text-left space-y-4">
               <div class="flex items-start gap-3">
@@ -846,15 +841,14 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
     // TAB 1: PLAN (TODAY'S DIET FIRST)
     // =========================================================================
     function renderPlanScreen() {
-      const totalCals = state.meals.reduce((s, m) => s + m.calories, 0);
-      const totalProtein = state.meals.reduce((s, m) => s + m.protein, 0);
-      const totalCarbs = state.meals.reduce((s, m) => s + m.carbs, 0);
-      const totalFat = state.meals.reduce((s, m) => s + m.fat, 0);
+      const totalCals = state.meals.reduce((s, m) => s + Number(m.calories || 0), 0);
+      const totalProtein = state.meals.reduce((s, m) => s + Number(m.protein || 0), 0);
+      const totalCarbs = state.meals.reduce((s, m) => s + Number(m.carbs || 0), 0);
+      const totalFat = state.meals.reduce((s, m) => s + Number(m.fat || 0), 0);
       const doneWorkouts = state.workouts.filter(w => w.done).length;
 
       return `
         <div class="px-5 safe-top pb-8 space-y-5 animate-fade-up">
-          <!-- Header -->
           <div class="flex items-center justify-between pt-1">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-2xl bg-[#E83A76] overflow-hidden border border-borderSubtle shadow-sm shrink-0">
@@ -872,7 +866,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
             </div>
           </div>
 
-          <!-- Today's Diet (Directly on Front Page) -->
           <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-4">
             <div class="flex items-center justify-between">
               <div>
@@ -884,7 +877,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
               </span>
             </div>
 
-            <!-- Macro Summary Bar -->
             <div class="grid grid-cols-3 gap-2">
               <div class="bg-bg border border-borderSubtle rounded-xl py-2 px-3 text-center">
                 <div class="text-[10px] text-textMuted">Protein</div>
@@ -900,7 +892,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
               </div>
             </div>
 
-            <!-- Meals List -->
             <div class="divide-y divide-borderSubtle">
               ${state.meals.map(m => `
                 <button onclick="openMealDetail('${m.id}')" class="w-full py-3 first:pt-1 last:pb-1 flex items-center justify-between text-left hover:opacity-90 transition">
@@ -922,7 +913,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
             </div>
           </section>
 
-          <!-- Today's Workout -->
           <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div>
@@ -947,7 +937,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
             </div>
           </section>
 
-          <!-- Daily Check-In & Adaptive Feedback -->
           <div class="relative space-y-2.5 pt-24 mt-4">
             <img src="https://raw.githubusercontent.com/dimpalpawar3710-cell/form-and-fuel/main/done.png.png" alt="Workout Complete Athlete"
               class="absolute top-0 right-3 w-28 h-28 object-contain object-bottom pointer-events-none select-none z-10 drop-shadow-sm" />
@@ -983,6 +972,7 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
     function openMealDetail(id) {
       const m = state.meals.find(item => item.id === id);
       if (!m) return;
+      const ingredients = Array.isArray(m.ingredients) ? m.ingredients : [];
       openModal(`
         <div onclick="closeModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
         <div class="relative bg-card border-t border-borderSubtle rounded-t-[28px] p-5 max-w-lg mx-auto w-full safe-bottom animate-slide-sheet space-y-4">
@@ -1002,12 +992,12 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
           </div>
 
           <div class="bg-bg border border-borderSubtle rounded-2xl p-3 divide-y divide-borderSubtle">
-            ${m.ingredients.map(i => `
+            ${ingredients.length ? ingredients.map(i => `
               <div class="py-2 first:pt-0 last:pb-0 flex items-center justify-between text-xs">
                 <span class="text-textPrimary font-medium">${escapeHtml(i.name)}</span>
                 <span class="text-textMuted">${escapeHtml(i.qty)} • ${i.kcal} kcal</span>
               </div>
-            `).join('')}
+            `).join('') : '<div class="text-xs text-textMuted">No ingredients listed.</div>'}
           </div>
 
           <button onclick="toggleMealLogged('${m.id}')" class="w-full py-3.5 rounded-2xl bg-stoneAccent text-[#111113] font-semibold text-sm">
@@ -1060,7 +1050,7 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
     }
 
     // =========================================================================
-    // TAB 2: SEE & LEARN (LOCAL MP4 SUPPORT + YOUTUBE FALLBACK)
+    // TAB 2: SEE & LEARN
     // =========================================================================
     function renderLearnScreen() {
       const ex = DEFAULT_EXERCISES.find(e => e.id === state.selectedExerciseId) || DEFAULT_EXERCISES[0];
@@ -1072,9 +1062,7 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
             <p class="text-xs text-textMuted mt-0.5">Clear video form tutorials and step-by-step cues</p>
           </div>
 
-          <!-- Selected Exercise Detail View -->
           <section class="bg-card border border-borderSubtle rounded-[20px] overflow-hidden">
-            <!-- In-app Video Player (local MP4 if attached, else YouTube embed) -->
             <div class="relative w-full aspect-video bg-black">
               ${localVideoUrl ? `
                 <video
@@ -1126,7 +1114,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
             </div>
           </section>
 
-          <!-- Exercise Picker Grid -->
           <section class="space-y-2.5">
             <h3 class="text-sm font-semibold text-textPrimary">Exercise Library</h3>
             <div class="grid grid-cols-2 gap-3">
@@ -1152,7 +1139,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
     function renderAskScreen() {
       return `
         <div class="h-full flex flex-col animate-fade-up">
-          <!-- Header -->
           <div class="px-5 safe-top pb-3 border-b border-borderSubtle shrink-0 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-full bg-[#E83A76] overflow-hidden border border-borderSubtle shrink-0">
@@ -1168,7 +1154,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
             </div>
           </div>
 
-          <!-- Messages -->
           <div id="chatMessages" class="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-3">
             ${state.chatHistory.length === 0 ? `
               <div class="bg-card border border-borderSubtle rounded-2xl p-4 text-xs text-textMuted leading-relaxed">
@@ -1191,7 +1176,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
             ` : ''}
           </div>
 
-          <!-- Quick Prompts -->
           <div class="px-5 pb-2.5 flex gap-2 overflow-x-auto no-scrollbar shrink-0">
             ${[
               "How should I do today's workout?",
@@ -1206,7 +1190,6 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
             `).join('')}
           </div>
 
-          <!-- Input Bar -->
           <form onsubmit="handleAskSubmit(event)"
             class="px-5 pb-3 pt-1 flex items-center gap-2.5 shrink-0">
             <input id="askInput" type="text" placeholder="Message your coach..."
@@ -1290,7 +1273,7 @@ Give practical, safe, concise advice tailored specifically to their question and
     }
 
     // =========================================================================
-    // TAB 4: PROGRESS (CHART.JS + WIN SCORE RING)
+    // TAB 4: PROGRESS
     // =========================================================================
     function renderProgressScreen() {
       const r = 42;
@@ -1304,7 +1287,6 @@ Give practical, safe, concise advice tailored specifically to their question and
             <p class="text-xs text-textMuted mt-0.5">Steady consistency toward your ${escapeHtml(state.user.target.toLowerCase())} goal</p>
           </div>
 
-          <!-- Win Score Ring Card -->
           <section class="bg-card border border-borderSubtle rounded-[20px] p-5 flex items-center gap-5">
             <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
               <svg class="w-24 h-24" viewBox="0 0 104 104">
@@ -1325,7 +1307,6 @@ Give practical, safe, concise advice tailored specifically to their question and
             </div>
           </section>
 
-          <!-- Consistency Streak Card -->
           <section class="bg-card border border-borderSubtle rounded-[20px] p-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-2xl bg-[#E83A76] overflow-hidden border border-borderSubtle shrink-0">
@@ -1339,7 +1320,6 @@ Give practical, safe, concise advice tailored specifically to their question and
             <span class="px-3 py-1 rounded-full bg-emeraldMuted/15 border border-emeraldMuted/30 text-emeraldMuted text-xs font-semibold">Active</span>
           </section>
 
-          <!-- Goal Projection Chart (Chart.js) -->
           <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div>
@@ -1352,7 +1332,6 @@ Give practical, safe, concise advice tailored specifically to their question and
             </div>
           </section>
 
-          <!-- Weekly Checklist -->
           <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
             <h2 class="text-sm font-semibold text-textPrimary">Daily Progress Checklist</h2>
             <div class="divide-y divide-borderSubtle">
@@ -1414,7 +1393,242 @@ Give practical, safe, concise advice tailored specifically to their question and
     }
 
     // =========================================================================
-    // UTILITY HELPERS (escapeHtml, parseDataUrl, modal, toast)
+    // TAB 5: EDIT (AI QUICK-ADJUST + MANUAL DIET & WORKOUT EDITORS)
+    // =========================================================================
+    function renderEditScreen() {
+      const quickChips = [
+        'Simple home food (no fancy items)',
+        'Vegetarian protein swaps',
+        'Dumbbell-only workout',
+        'Shorter 20-min workout'
+      ];
+
+      return `
+        <div class="px-5 safe-top pb-10 space-y-5 animate-fade-up">
+          <div class="pt-1">
+            <h1 class="text-[22px] font-bold tracking-tight text-textPrimary">Edit Plan</h1>
+            <p class="text-xs text-textMuted mt-0.5">Customize meals & workouts manually or with AI</p>
+          </div>
+
+          <!-- AI Quick-Edit Box -->
+          <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
+            <div>
+              <h2 class="text-sm font-semibold text-textPrimary">Ask AI to Edit Your Plan</h2>
+              <p class="text-[11px] text-textMuted mt-0.5">Tell the coach what ingredients or equipment you actually have.</p>
+            </div>
+            <textarea id="aiEditPrompt" rows="3"
+              placeholder="e.g., No yogurt or fancy items, use simple home food like eggs, chicken, rice, dal..."
+              class="w-full bg-bg border border-borderSubtle rounded-2xl p-3 text-xs text-textPrimary focus:outline-none focus:border-stoneAccent placeholder:text-[#66666F]"></textarea>
+
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${quickChips.map(chip => `
+                <button type="button" data-chip="${escapeHtml(chip)}"
+                  onclick="document.getElementById('aiEditPrompt').value = this.dataset.chip;"
+                  class="whitespace-nowrap px-3 py-1.5 rounded-full bg-bg border border-borderSubtle text-[11px] font-medium text-textMuted hover:text-textPrimary transition">
+                  ${escapeHtml(chip)}
+                </button>
+              `).join('')}
+            </div>
+
+            <button onclick="applyPlanEditWithAI()" ${aiEditLoading ? 'disabled' : ''}
+              class="w-full py-3 rounded-2xl bg-stoneAccent text-white font-semibold text-xs shadow-sm hover:opacity-95 transition disabled:opacity-50">
+              ${aiEditLoading ? 'Updating your plan...' : 'Apply with AI'}
+            </button>
+          </section>
+
+          <!-- Manual Diet Editor -->
+          <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-textPrimary">Edit Diet</h2>
+                <p class="text-[11px] text-textMuted mt-0.5">Tap Save when you finish editing</p>
+              </div>
+              <button onclick="addNewMeal()" class="px-2.5 py-1 rounded-full bg-bg border border-borderSubtle text-[11px] font-semibold text-stoneAccent hover:bg-cardHover transition">
+                + Add Meal
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              ${state.meals.map((m, idx) => `
+                <div class="bg-bg border border-borderSubtle rounded-2xl p-3 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <input type="text" value="${escapeHtml(m.title)}"
+                      onchange="updateMealField(${idx}, 'title', this.value)"
+                      class="flex-1 bg-transparent text-xs font-bold text-textPrimary focus:outline-none" />
+                    <button onclick="removeMeal(${idx})" class="text-[11px] text-textMuted hover:text-red-500 px-1">Remove</button>
+                  </div>
+                  <input type="text" value="${escapeHtml(m.subtitle)}"
+                    onchange="updateMealField(${idx}, 'subtitle', this.value)"
+                    placeholder="Meal description"
+                    class="w-full bg-card border border-borderSubtle rounded-xl px-2.5 py-1.5 text-xs text-textPrimary focus:outline-none focus:border-stoneAccent" />
+                  <div class="grid grid-cols-4 gap-1.5">
+                    <div>
+                      <label class="block text-[9px] text-textMuted mb-0.5">kcal</label>
+                      <input type="number" value="${m.calories}" onchange="updateMealField(${idx}, 'calories', Number(this.value))"
+                        class="w-full bg-card border border-borderSubtle rounded-lg px-2 py-1 text-[11px] text-textPrimary focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[9px] text-textMuted mb-0.5">Protein</label>
+                      <input type="number" value="${m.protein}" onchange="updateMealField(${idx}, 'protein', Number(this.value))"
+                        class="w-full bg-card border border-borderSubtle rounded-lg px-2 py-1 text-[11px] text-textPrimary focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[9px] text-textMuted mb-0.5">Carbs</label>
+                      <input type="number" value="${m.carbs}" onchange="updateMealField(${idx}, 'carbs', Number(this.value))"
+                        class="w-full bg-card border border-borderSubtle rounded-lg px-2 py-1 text-[11px] text-textPrimary focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[9px] text-textMuted mb-0.5">Fat</label>
+                      <input type="number" value="${m.fat}" onchange="updateMealField(${idx}, 'fat', Number(this.value))"
+                        class="w-full bg-card border border-borderSubtle rounded-lg px-2 py-1 text-[11px] text-textPrimary focus:outline-none" />
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Manual Workout Editor -->
+          <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-textPrimary">Edit Workout</h2>
+                <p class="text-[11px] text-textMuted mt-0.5">Change exercises, sets, or reps</p>
+              </div>
+              <button onclick="addNewWorkout()" class="px-2.5 py-1 rounded-full bg-bg border border-borderSubtle text-[11px] font-semibold text-stoneAccent hover:bg-cardHover transition">
+                + Add Exercise
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              ${state.workouts.map((w, idx) => `
+                <div class="bg-bg border border-borderSubtle rounded-2xl p-2.5 flex items-center gap-2">
+                  <input type="text" value="${escapeHtml(w.name)}"
+                    onchange="updateWorkoutField(${idx}, 'name', this.value)"
+                    placeholder="Exercise"
+                    class="flex-1 bg-card border border-borderSubtle rounded-xl px-2.5 py-1.5 text-xs text-textPrimary focus:outline-none focus:border-stoneAccent" />
+                  <input type="text" value="${escapeHtml(w.detail)}"
+                    onchange="updateWorkoutField(${idx}, 'detail', this.value)"
+                    placeholder="3 × 10"
+                    class="w-24 bg-card border border-borderSubtle rounded-xl px-2 py-1.5 text-xs text-textPrimary focus:outline-none focus:border-stoneAccent" />
+                  <button onclick="removeWorkout(${idx})" class="text-xs text-textMuted hover:text-red-500 px-1">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <button onclick="saveState(); showToast('Plan saved!'); switchTab('plan');"
+            class="w-full py-3.5 rounded-2xl bg-stoneAccent text-white font-semibold text-sm shadow-md shadow-stoneAccent/20 hover:opacity-95 transition">
+            Save & View Plan
+          </button>
+        </div>
+      `;
+    }
+
+    function updateMealField(idx, field, value) {
+      if (!state.meals[idx]) return;
+      state.meals[idx][field] = value;
+      saveState();
+    }
+
+    function addNewMeal() {
+      state.meals.push({
+        id: 'meal_' + Date.now(),
+        title: 'New Meal',
+        subtitle: 'Simple home meal',
+        calories: 350,
+        protein: 20,
+        carbs: 40,
+        fat: 10,
+        logged: false,
+        ingredients: []
+      });
+      saveState();
+      render();
+      showToast('Meal added');
+    }
+
+    function removeMeal(idx) {
+      state.meals.splice(idx, 1);
+      saveState();
+      render();
+      showToast('Meal removed');
+    }
+
+    function updateWorkoutField(idx, field, value) {
+      if (!state.workouts[idx]) return;
+      state.workouts[idx][field] = value;
+      saveState();
+    }
+
+    function addNewWorkout() {
+      state.workouts.push({
+        id: 'w_' + Date.now(),
+        name: 'New Exercise',
+        detail: '3 × 10 reps',
+        done: false
+      });
+      saveState();
+      render();
+      showToast('Exercise added');
+    }
+
+    function removeWorkout(idx) {
+      state.workouts.splice(idx, 1);
+      saveState();
+      render();
+      showToast('Exercise removed');
+    }
+
+    async function applyPlanEditWithAI() {
+      const promptInput = document.getElementById('aiEditPrompt');
+      const userRequest = promptInput?.value?.trim();
+      if (!userRequest) {
+        showToast('Enter what you want to change first');
+        return;
+      }
+
+      aiEditLoading = true;
+      render();
+
+      const prompt = `
+You are an adaptive fitness & nutrition AI coach.
+Here is the user's current plan in JSON:
+${JSON.stringify({ meals: state.meals, workouts: state.workouts })}
+
+User request: "${userRequest}"
+
+Rules:
+1. Edit the meals and/or workouts to match the user's request, condition, and available ingredients/equipment.
+2. Default to simple, affordable everyday home staples (eggs, chicken, paneer, dal, rice, roti/bhakri, oats, bananas, peanut butter) instead of fancy items like Greek yogurt, avocado, or quinoa unless asked.
+3. Preserve the exact keys: meals[] (id, title, subtitle, calories, protein, carbs, fat, logged, ingredients[{name, qty, kcal}]) and workouts[] (id, name, detail, done).
+4. Return strictly valid JSON only.`;
+
+      try {
+        const raw = await callGemini({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          responseMimeType: 'application/json'
+        });
+
+        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        if (Array.isArray(parsed.meals) && parsed.meals.length) {
+          state.meals = parsed.meals;
+        }
+        if (Array.isArray(parsed.workouts) && parsed.workouts.length) {
+          state.workouts = parsed.workouts;
+        }
+        saveState();
+        showToast('AI updated your plan!');
+      } catch (err) {
+        showToast('Could not update plan: ' + (err?.message || 'Error'));
+      } finally {
+        aiEditLoading = false;
+        render();
+      }
+    }
+
+    // =========================================================================
+    // UTILITY HELPERS
     // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1457,7 +1671,6 @@ Give practical, safe, concise advice tailored specifically to their question and
       toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
     }
 
-    // Boot
     window.addEventListener('DOMContentLoaded', render);
   </script>
 </body>
