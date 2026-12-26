@@ -188,7 +188,17 @@
     // =========================================================================
     // CORE DATA, STATE, STORAGE, RENDERER & GEMINI PROXY CLIENT
     // =========================================================================
-    const STORAGE_KEY = 'form_and_fuel_state_v2';
+    const STORAGE_KEY = 'form_and_fuel_state_v3';
+    const DAYS_ORDER = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const DAY_FULL_NAMES = {
+      Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday',
+      Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday'
+    };
+
+    function getTodayDayKey() {
+      const idx = new Date().getDay(); // 0=Sun, 1=Mon, ...
+      return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][idx];
+    }
 
     const DEFAULT_MEALS = [
       {
@@ -254,13 +264,76 @@
       }
     ];
 
-    const DEFAULT_WORKOUTS = [
-      { id: 'w1', name: 'Goblet Squats', detail: '3 × 10 reps', done: false },
-      { id: 'w2', name: 'Incline Push-Ups', detail: '3 × 12 reps', done: false },
-      { id: 'w3', name: 'Dumbbell Rows', detail: '3 × 10 each', done: false },
-      { id: 'w4', name: 'Dead Bug Core Hold', detail: '3 × 30 sec', done: false },
-      { id: 'w5', name: 'Brisk Walk', detail: '20 min', done: false }
-    ];
+    const DEFAULT_WEEKLY_WORKOUTS = {
+      Mon: {
+        focus: 'Push (Chest, Shoulders & Triceps)',
+        exercises: [
+          { id: 'mon1', name: 'Incline Dumbbell Press', detail: '3 × 10 reps', done: false },
+          { id: 'mon2', name: 'Flat Dumbbell Press', detail: '3 × 10 reps', done: false },
+          { id: 'mon3', name: 'Dumbbell Shoulder Press', detail: '3 × 10 reps', done: false },
+          { id: 'mon4', name: 'Lateral Raises', detail: '3 × 15 reps', done: false },
+          { id: 'mon5', name: 'Overhead Tricep Extension', detail: '3 × 12 reps', done: false }
+        ]
+      },
+      Tue: {
+        focus: 'Pull (Back, Biceps & Core)',
+        exercises: [
+          { id: 'tue1', name: 'Pull-Ups', detail: '3 × max reps', done: false },
+          { id: 'tue2', name: 'Barbell Bent-Over Row', detail: '3 × 10 reps', done: false },
+          { id: 'tue3', name: 'Dumbbell Rows', detail: '3 × 10 each', done: false },
+          { id: 'tue4', name: 'Dumbbell Bicep Curls', detail: '3 × 12 reps', done: false },
+          { id: 'tue5', name: 'Reverse Crunches', detail: '3 × 15 reps', done: false }
+        ]
+      },
+      Wed: {
+        focus: 'Legs & Core',
+        exercises: [
+          { id: 'wed1', name: 'Goblet Squats', detail: '4 × 10 reps', done: false },
+          { id: 'wed2', name: 'Romanian Deadlifts', detail: '3 × 10 reps', done: false },
+          { id: 'wed3', name: 'Walking Lunges', detail: '3 × 10 each', done: false },
+          { id: 'wed4', name: 'Calf Raises', detail: '4 × 15 reps', done: false },
+          { id: 'wed5', name: 'Dead Bug Core Hold', detail: '3 × 30 sec', done: false }
+        ]
+      },
+      Thu: {
+        focus: 'Upper Body (Chest, Back & Arms)',
+        exercises: [
+          { id: 'thu1', name: 'Dumbbell Crush Press', detail: '3 × 12 reps', done: false },
+          { id: 'thu2', name: 'Incline Push-Ups', detail: '3 × 12 reps', done: false },
+          { id: 'thu3', name: 'One-Arm Dumbbell Row', detail: '3 × 10 each', done: false },
+          { id: 'thu4', name: 'Hammer Curls', detail: '3 × 12 reps', done: false },
+          { id: 'thu5', name: 'Lateral Raises', detail: '3 × 15 reps', done: false }
+        ]
+      },
+      Fri: {
+        focus: 'Lower Body & Conditioning',
+        exercises: [
+          { id: 'fri1', name: 'Barbell / Goblet Squats', detail: '3 × 12 reps', done: false },
+          { id: 'fri2', name: 'Bulgarian Split Squats', detail: '3 × 8 each', done: false },
+          { id: 'fri3', name: 'Glute Bridges', detail: '3 × 12 reps', done: false },
+          { id: 'fri4', name: 'Plank Hold', detail: '3 × 45 sec', done: false },
+          { id: 'fri5', name: 'Brisk Walk', detail: '25 min', done: false }
+        ]
+      },
+      Sat: {
+        focus: 'Arms, Shoulders & Core',
+        exercises: [
+          { id: 'sat1', name: 'Arnold Press', detail: '3 × 10 reps', done: false },
+          { id: 'sat2', name: 'Lateral Raises', detail: '4 × 15 reps', done: false },
+          { id: 'sat3', name: 'Incline Bicep Curls', detail: '3 × 12 reps', done: false },
+          { id: 'sat4', name: 'Close-Grip Push-Ups', detail: '3 × 12 reps', done: false },
+          { id: 'sat5', name: 'Hanging / Lying Leg Raises', detail: '3 × 12 reps', done: false }
+        ]
+      },
+      Sun: {
+        focus: 'Active Recovery & Rest',
+        exercises: [
+          { id: 'sun1', name: 'Brisk Walk', detail: '30–40 min', done: false },
+          { id: 'sun2', name: 'Full-Body Stretching', detail: '15 min', done: false },
+          { id: 'sun3', name: 'Light Mobility Flow', detail: '10 min', done: false }
+        ]
+      }
+    };
 
     const DEFAULT_EXERCISES = [
       {
@@ -313,18 +386,34 @@
       }
     ];
 
+    function cloneWeeklyWorkouts(source = DEFAULT_WEEKLY_WORKOUTS) {
+      const copy = {};
+      DAYS_ORDER.forEach(d => {
+        const entry = source[d] || { focus: 'Rest & Recovery', exercises: [] };
+        copy[d] = {
+          focus: entry.focus || 'Workout',
+          exercises: (entry.exercises || []).map(w => ({ ...w }))
+        };
+      });
+      return copy;
+    }
+
     const localExerciseVideos = {};
     let projectionChartInstance = null;
     let aiEditLoading = false;
 
     function getDefaultState() {
+      const todayKey = getTodayDayKey();
       return {
         screen: 'welcome',
         activeTab: 'plan',
+        selectedDay: todayKey,
         selectedExerciseId: 'squat',
         streak: 4,
         winScore: 76,
-        dayCompleted: false,
+        completedDays: {
+          Mon: true, Tue: true, Wed: false, Thu: false, Fri: false, Sat: false, Sun: false
+        },
         user: {
           age: '26',
           weight: '72',
@@ -337,14 +426,7 @@
           aiAssessment: null
         },
         meals: DEFAULT_MEALS.map(m => ({ ...m, ingredients: m.ingredients.map(i => ({ ...i })) })),
-        workouts: DEFAULT_WORKOUTS.map(w => ({ ...w })),
-        weeklyLog: [
-          { day: 'Mon', done: true, label: 'Completed' },
-          { day: 'Tue', done: true, label: 'Completed' },
-          { day: 'Wed', done: false, label: 'In progress' },
-          { day: 'Thu', done: false, label: 'Upcoming' },
-          { day: 'Fri', done: false, label: 'Upcoming' }
-        ],
+        weeklyWorkouts: cloneWeeklyWorkouts(),
         chatHistory: [],
         chatLoading: false
       };
@@ -355,10 +437,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultState();
         const parsed = JSON.parse(raw);
+        const def = getDefaultState();
         return {
-          ...getDefaultState(),
+          ...def,
           ...parsed,
-          user: { ...getDefaultState().user, ...(parsed.user || {}) }
+          selectedDay: parsed.selectedDay || getTodayDayKey(),
+          completedDays: { ...def.completedDays, ...(parsed.completedDays || {}) },
+          user: { ...def.user, ...(parsed.user || {}) },
+          weeklyWorkouts: parsed.weeklyWorkouts ? cloneWeeklyWorkouts(parsed.weeklyWorkouts) : cloneWeeklyWorkouts()
         };
       } catch {
         return getDefaultState();
@@ -366,6 +452,21 @@
     }
 
     let state = loadState();
+
+    function getActiveDayWorkout() {
+      const dayKey = DAYS_ORDER.includes(state.selectedDay) ? state.selectedDay : getTodayDayKey();
+      if (!state.weeklyWorkouts[dayKey]) {
+        state.weeklyWorkouts[dayKey] = { focus: 'Workout', exercises: [] };
+      }
+      return state.weeklyWorkouts[dayKey];
+    }
+
+    function selectDay(dayKey) {
+      if (!DAYS_ORDER.includes(dayKey)) return;
+      state.selectedDay = dayKey;
+      saveState();
+      render();
+    }
 
     function saveState() {
       try {
@@ -838,24 +939,52 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
     }
 
     // =========================================================================
-    // TAB 1: PLAN (TODAY'S DIET FIRST)
+    // TAB 1: PLAN (DAILY DIET + WEEKLY WORKOUT ROTATION)
     // =========================================================================
+    function renderDaySelectorStrip() {
+      const todayKey = getTodayDayKey();
+      return `
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          ${DAYS_ORDER.map(day => {
+            const active = state.selectedDay === day;
+            const isToday = day === todayKey;
+            const done = Boolean(state.completedDays[day]);
+            return `
+              <button type="button" onclick="selectDay('${day}')"
+                class="flex flex-col items-center justify-center min-w-[46px] py-2 px-2 rounded-2xl border transition ${active ? 'bg-stoneAccent text-white border-stoneAccent shadow-sm' : 'bg-card text-textPrimary border-borderSubtle hover:bg-cardHover'}">
+                <span class="text-[11px] font-bold leading-none">${day}</span>
+                <span class="mt-1 w-1.5 h-1.5 rounded-full ${done ? (active ? 'bg-white' : 'bg-stoneAccent') : (isToday ? (active ? 'bg-pinkAccent' : 'bg-pinkAccent') : 'bg-transparent')}"></span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
     function renderPlanScreen() {
       const totalCals = state.meals.reduce((s, m) => s + Number(m.calories || 0), 0);
       const totalProtein = state.meals.reduce((s, m) => s + Number(m.protein || 0), 0);
       const totalCarbs = state.meals.reduce((s, m) => s + Number(m.carbs || 0), 0);
       const totalFat = state.meals.reduce((s, m) => s + Number(m.fat || 0), 0);
-      const doneWorkouts = state.workouts.filter(w => w.done).length;
+
+      const dayWorkout = getActiveDayWorkout();
+      const exercises = dayWorkout.exercises || [];
+      const doneWorkouts = exercises.filter(w => w.done).length;
+      const isDayDone = Boolean(state.completedDays[state.selectedDay]);
+      const isToday = state.selectedDay === getTodayDayKey();
+      const dayLabel = DAY_FULL_NAMES[state.selectedDay] || state.selectedDay;
 
       return `
-        <div class="px-5 safe-top pb-8 space-y-5 animate-fade-up">
+        <div class="px-5 safe-top pb-8 space-y-4 animate-fade-up">
           <div class="flex items-center justify-between pt-1">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-2xl bg-[#E83A76] overflow-hidden border border-borderSubtle shadow-sm shrink-0">
                 <img src="https://raw.githubusercontent.com/dimpalpawar3710-cell/form-and-fuel/main/hero.png.png" alt="Coach" class="w-full h-full object-cover object-top" />
               </div>
               <div>
-                <h1 class="text-[22px] font-bold tracking-tight text-textPrimary leading-tight">Today’s Plan</h1>
+                <h1 class="text-[22px] font-bold tracking-tight text-textPrimary leading-tight">
+                  ${isToday ? 'Today’s Plan' : `${dayLabel}’s Plan`}
+                </h1>
                 <p class="text-xs text-textMuted mt-0.5">${escapeHtml(state.user.target)} focus • ${escapeHtml(state.user.weight || 72)} kg</p>
               </div>
             </div>
@@ -866,11 +995,15 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
             </div>
           </div>
 
+          <!-- Weekly Day Selector -->
+          ${renderDaySelectorStrip()}
+
+          <!-- Today's Diet (Same every day) -->
           <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-4">
             <div class="flex items-center justify-between">
               <div>
-                <h2 class="text-sm font-semibold text-textPrimary">Today’s Diet</h2>
-                <p class="text-[11px] text-textMuted mt-0.5">${totalCals} kcal planned • Tap a meal for details</p>
+                <h2 class="text-sm font-semibold text-textPrimary">Daily Diet</h2>
+                <p class="text-[11px] text-textMuted mt-0.5">${totalCals} kcal planned • Consistent all week</p>
               </div>
               <span class="text-xs font-semibold text-emeraldMuted bg-emeraldMuted/10 border border-emeraldMuted/30 px-2.5 py-1 rounded-full">
                 ${state.meals.filter(m => m.logged).length}/${state.meals.length} logged
@@ -913,17 +1046,18 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
             </div>
           </section>
 
+          <!-- Selected Day's Workout -->
           <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div>
-                <h2 class="text-sm font-semibold text-textPrimary">Today’s Workout</h2>
-                <p class="text-[11px] text-textMuted mt-0.5">Tailored for ${escapeHtml(state.user.injuries || 'general safety')}</p>
+                <h2 class="text-sm font-semibold text-textPrimary">${dayLabel} Workout</h2>
+                <p class="text-[11px] text-textMuted mt-0.5">${escapeHtml(dayWorkout.focus)}</p>
               </div>
-              <span class="text-xs font-medium text-textMuted">${doneWorkouts}/${state.workouts.length}</span>
+              <span class="text-xs font-medium text-textMuted">${doneWorkouts}/${exercises.length}</span>
             </div>
 
             <div class="space-y-2">
-              ${state.workouts.map(w => `
+              ${exercises.length ? exercises.map(w => `
                 <button onclick="toggleWorkout('${w.id}')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-bg border ${w.done ? 'border-emeraldMuted/40' : 'border-borderSubtle'} text-left transition">
                   <div class="flex items-center gap-3">
                     <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${w.done ? 'bg-emeraldMuted text-[#111113]' : 'border border-[#43434A]'}">
@@ -933,15 +1067,15 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
                   </div>
                   <span class="text-xs text-textMuted shrink-0 pl-2">${escapeHtml(w.detail)}</span>
                 </button>
-              `).join('')}
+              `).join('') : '<div class="text-xs text-textMuted py-2 text-center">No exercises scheduled. Tap Edit to add some.</div>'}
             </div>
           </section>
 
           <div class="relative space-y-2.5 pt-24 mt-4">
             <img src="https://raw.githubusercontent.com/dimpalpawar3710-cell/form-and-fuel/main/done.png.png" alt="Workout Complete Athlete"
               class="absolute top-0 right-3 w-28 h-28 object-contain object-bottom pointer-events-none select-none z-10 drop-shadow-sm" />
-            <button onclick="markDayDone()" class="relative z-0 w-full py-4 rounded-2xl font-semibold text-sm transition ${state.dayCompleted ? 'bg-stoneAccent/15 text-stoneAccent border border-stoneAccent/30' : 'bg-stoneAccent text-white shadow-md shadow-stoneAccent/25 hover:opacity-95 active:scale-[0.99]'}">
-              ${state.dayCompleted ? '✓ Today Completed' : 'Mark today as done'}
+            <button onclick="markDayDone()" class="relative z-0 w-full py-4 rounded-2xl font-semibold text-sm transition ${isDayDone ? 'bg-stoneAccent/15 text-stoneAccent border border-stoneAccent/30' : 'bg-stoneAccent text-white shadow-md shadow-stoneAccent/25 hover:opacity-95 active:scale-[0.99]'}">
+              ${isDayDone ? `✓ ${dayLabel} Completed` : `Mark ${dayLabel} as done`}
             </button>
             <button onclick="openAdaptiveFeedback()" class="w-full py-2 text-xs font-medium text-textMuted hover:text-textPrimary transition">
               Did less than planned? Tell AI what went wrong
@@ -952,7 +1086,8 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
     }
 
     function toggleWorkout(id) {
-      const w = state.workouts.find(item => item.id === id);
+      const dayWorkout = getActiveDayWorkout();
+      const w = (dayWorkout.exercises || []).find(item => item.id === id);
       if (!w) return;
       w.done = !w.done;
       saveState();
@@ -1008,18 +1143,14 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
     }
 
     function markDayDone() {
-      if (state.dayCompleted) return;
-      state.dayCompleted = true;
+      const dayKey = state.selectedDay;
+      if (state.completedDays[dayKey]) return;
+      state.completedDays[dayKey] = true;
       state.streak += 1;
       state.winScore = Math.min(100, state.winScore + 4);
-      const today = state.weeklyLog.find(d => d.day === 'Wed');
-      if (today) {
-        today.done = true;
-        today.label = 'Plan Completed!';
-      }
       saveState();
       render();
-      showToast('Check-in complete! Streak updated.');
+      showToast(`${DAY_FULL_NAMES[dayKey]} complete! Streak updated.`);
     }
 
     function openAdaptiveFeedback() {
@@ -1046,7 +1177,7 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
       closeModal();
       state.activeTab = 'ask';
       render();
-      sendAskMessage(`Today I did less than planned because: ${val}. How should I adjust today and stay on track tomorrow?`);
+      sendAskMessage(`Today (${DAY_FULL_NAMES[state.selectedDay]}) I did less than planned because: ${val}. How should I adjust today and stay on track tomorrow?`);
     }
 
     // =========================================================================
@@ -1146,7 +1277,7 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
               </div>
               <div>
                 <h1 class="text-[18px] font-bold text-textPrimary leading-tight">Ask Coach</h1>
-                <p class="text-[11px] text-textMuted">Personalized to your stats, diet & limitations</p>
+                <p class="text-[11px] text-textMuted">Personalized to your stats, diet & weekly split</p>
               </div>
             </div>
             <div class="flex items-center gap-3">
@@ -1157,7 +1288,7 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
           <div id="chatMessages" class="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-3">
             ${state.chatHistory.length === 0 ? `
               <div class="bg-card border border-borderSubtle rounded-2xl p-4 text-xs text-textMuted leading-relaxed">
-                Ask me anything about today’s workout, swapping a meal, form cues, or adjusting around soreness.
+                Ask me anything about ${DAY_FULL_NAMES[state.selectedDay]}’s workout, swapping a meal, form cues, or adjusting around soreness.
               </div>
             ` : state.chatHistory.map(m => `
               <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
@@ -1227,7 +1358,8 @@ Return strictly valid JSON matching the schema. Be direct, trustworthy, medicall
       render();
 
       const mealsSummary = state.meals.map(m => `${m.title}: ${m.subtitle} (${m.calories} kcal, ${m.logged ? 'logged' : 'not logged'})`).join('; ');
-      const workoutSummary = state.workouts.map(w => `${w.name} (${w.detail}, ${w.done ? 'done' : 'pending'})`).join('; ');
+      const activeDay = getActiveDayWorkout();
+      const workoutSummary = (activeDay.exercises || []).map(w => `${w.name} (${w.detail}, ${w.done ? 'done' : 'pending'})`).join('; ');
 
       const systemInstruction = `You are Form & Fuel's expert personal fitness and nutrition coach. Respond naturally, thoughtfully, and directly like a real human coach — never use robotic or canned phrases like "Great question!".
 Formatting rules:
@@ -1241,8 +1373,8 @@ User Profile:
 - Diet: ${state.user.diet}
 - Primary Target: ${state.user.target}
 - Injuries/Limitations: ${state.user.injuries || 'None'}
-Today's Diet: ${mealsSummary}
-Today's Workout: ${workoutSummary}
+Daily Diet (same all week): ${mealsSummary}
+${DAY_FULL_NAMES[state.selectedDay]} Workout (${activeDay.focus}): ${workoutSummary}
 
 Give practical, safe, concise advice tailored specifically to their question and context. Respect any stated injuries.`;
 
@@ -1279,6 +1411,7 @@ Give practical, safe, concise advice tailored specifically to their question and
       const r = 42;
       const circ = 2 * Math.PI * r;
       const offset = circ * (1 - state.winScore / 100);
+      const todayKey = getTodayDayKey();
 
       return `
         <div class="px-5 safe-top pb-8 space-y-5 animate-fade-up">
@@ -1333,19 +1466,27 @@ Give practical, safe, concise advice tailored specifically to their question and
           </section>
 
           <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
-            <h2 class="text-sm font-semibold text-textPrimary">Daily Progress Checklist</h2>
+            <h2 class="text-sm font-semibold text-textPrimary">Weekly Progress Checklist</h2>
             <div class="divide-y divide-borderSubtle">
-              ${state.weeklyLog.map(item => `
-                <div class="py-2.5 first:pt-1 last:pb-1 flex items-center justify-between text-xs">
-                  <div class="flex items-center gap-3">
-                    <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${item.done ? 'bg-emeraldMuted text-[#111113]' : 'border border-[#43434A]'}">
-                      ${item.done ? '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
-                    </span>
-                    <span class="font-semibold text-textPrimary">${item.day}</span>
-                  </div>
-                  <span class="${item.done ? 'text-emeraldMuted' : 'text-textMuted'}">${item.label}</span>
-                </div>
-              `).join('')}
+              ${DAYS_ORDER.map(day => {
+                const done = Boolean(state.completedDays[day]);
+                const focus = state.weeklyWorkouts[day]?.focus || '';
+                const label = done ? 'Completed' : (day === todayKey ? 'Today' : 'Planned');
+                return `
+                  <button onclick="selectDay('${day}'); switchTab('plan');" class="w-full py-2.5 first:pt-1 last:pb-1 flex items-center justify-between text-xs text-left hover:opacity-80 transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${done ? 'bg-emeraldMuted text-[#111113]' : 'border border-[#43434A]'}">
+                        ${done ? '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                      </span>
+                      <div class="min-w-0">
+                        <span class="font-semibold text-textPrimary">${DAY_FULL_NAMES[day]}</span>
+                        <span class="text-textMuted text-[11px] ml-1.5 truncate">${escapeHtml(focus)}</span>
+                      </div>
+                    </div>
+                    <span class="${done ? 'text-emeraldMuted font-medium' : 'text-textMuted'} shrink-0 pl-2">${label}</span>
+                  </button>
+                `;
+              }).join('')}
             </div>
           </section>
         </div>
@@ -1393,31 +1534,36 @@ Give practical, safe, concise advice tailored specifically to their question and
     }
 
     // =========================================================================
-    // TAB 5: EDIT (AI QUICK-ADJUST + MANUAL DIET & WORKOUT EDITORS)
+    // TAB 5: EDIT (AI QUICK-ADJUST + WEEKLY WORKOUT & DAILY DIET EDITORS)
     // =========================================================================
     function renderEditScreen() {
+      const dayKey = state.selectedDay;
+      const dayLabel = DAY_FULL_NAMES[dayKey] || dayKey;
+      const dayWorkout = getActiveDayWorkout();
+      const exercises = dayWorkout.exercises || [];
+
       const quickChips = [
         'Simple home food (no fancy items)',
         'Vegetarian protein swaps',
-        'Dumbbell-only workout',
-        'Shorter 20-min workout'
+        'Dumbbell-only weekly split',
+        'Shorter 25-min workouts'
       ];
 
       return `
         <div class="px-5 safe-top pb-10 space-y-5 animate-fade-up">
           <div class="pt-1">
             <h1 class="text-[22px] font-bold tracking-tight text-textPrimary">Edit Plan</h1>
-            <p class="text-xs text-textMuted mt-0.5">Customize meals & workouts manually or with AI</p>
+            <p class="text-xs text-textMuted mt-0.5">Set your weekly workouts & consistent daily diet</p>
           </div>
 
           <!-- AI Quick-Edit Box -->
           <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
             <div>
               <h2 class="text-sm font-semibold text-textPrimary">Ask AI to Edit Your Plan</h2>
-              <p class="text-[11px] text-textMuted mt-0.5">Tell the coach what ingredients or equipment you actually have.</p>
+              <p class="text-[11px] text-textMuted mt-0.5">Updates your daily diet or ${dayLabel}’s workout automatically.</p>
             </div>
             <textarea id="aiEditPrompt" rows="3"
-              placeholder="e.g., No yogurt or fancy items, use simple home food like eggs, chicken, rice, dal..."
+              placeholder="e.g., No yogurt or fancy items, use eggs, chicken, rice, dal. Or make ${dayLabel} a quick dumbbell workout..."
               class="w-full bg-bg border border-borderSubtle rounded-2xl p-3 text-xs text-textPrimary focus:outline-none focus:border-stoneAccent placeholder:text-[#66666F]"></textarea>
 
             <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -1436,12 +1582,51 @@ Give practical, safe, concise advice tailored specifically to their question and
             </button>
           </section>
 
-          <!-- Manual Diet Editor -->
+          <!-- Weekly Workout Editor -->
           <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div>
-                <h2 class="text-sm font-semibold text-textPrimary">Edit Diet</h2>
-                <p class="text-[11px] text-textMuted mt-0.5">Tap Save when you finish editing</p>
+                <h2 class="text-sm font-semibold text-textPrimary">Edit Weekly Workout</h2>
+                <p class="text-[11px] text-textMuted mt-0.5">Pick a day to plan its exercises</p>
+              </div>
+              <button onclick="addNewWorkout()" class="px-2.5 py-1 rounded-full bg-bg border border-borderSubtle text-[11px] font-semibold text-stoneAccent hover:bg-cardHover transition">
+                + Add
+              </button>
+            </div>
+
+            ${renderDaySelectorStrip()}
+
+            <div class="bg-bg border border-borderSubtle rounded-2xl p-2.5">
+              <label class="block text-[10px] text-textMuted mb-1">${dayLabel} Focus / Split Name</label>
+              <input type="text" value="${escapeHtml(dayWorkout.focus)}"
+                onchange="updateDayFocus(this.value)"
+                placeholder="e.g., Push Day, Legs, Rest"
+                class="w-full bg-transparent text-xs font-semibold text-textPrimary focus:outline-none" />
+            </div>
+
+            <div class="space-y-2">
+              ${exercises.length ? exercises.map((w, idx) => `
+                <div class="bg-bg border border-borderSubtle rounded-2xl p-2.5 flex items-center gap-2">
+                  <input type="text" value="${escapeHtml(w.name)}"
+                    onchange="updateWorkoutField(${idx}, 'name', this.value)"
+                    placeholder="Exercise"
+                    class="flex-1 bg-card border border-borderSubtle rounded-xl px-2.5 py-1.5 text-xs text-textPrimary focus:outline-none focus:border-stoneAccent" />
+                  <input type="text" value="${escapeHtml(w.detail)}"
+                    onchange="updateWorkoutField(${idx}, 'detail', this.value)"
+                    placeholder="3 × 10"
+                    class="w-24 bg-card border border-borderSubtle rounded-xl px-2 py-1.5 text-xs text-textPrimary focus:outline-none focus:border-stoneAccent" />
+                  <button onclick="removeWorkout(${idx})" class="text-xs text-textMuted hover:text-red-500 px-1">✕</button>
+                </div>
+              `).join('') : '<div class="text-xs text-textMuted py-2 text-center">No exercises for this day yet.</div>'}
+            </div>
+          </section>
+
+          <!-- Manual Diet Editor (Same across all days) -->
+          <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-textPrimary">Edit Daily Diet</h2>
+                <p class="text-[11px] text-textMuted mt-0.5">Stays the same every day of the week</p>
               </div>
               <button onclick="addNewMeal()" class="px-2.5 py-1 rounded-full bg-bg border border-borderSubtle text-[11px] font-semibold text-stoneAccent hover:bg-cardHover transition">
                 + Add Meal
@@ -1488,41 +1673,18 @@ Give practical, safe, concise advice tailored specifically to their question and
             </div>
           </section>
 
-          <!-- Manual Workout Editor -->
-          <section class="bg-card border border-borderSubtle rounded-[20px] p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 class="text-sm font-semibold text-textPrimary">Edit Workout</h2>
-                <p class="text-[11px] text-textMuted mt-0.5">Change exercises, sets, or reps</p>
-              </div>
-              <button onclick="addNewWorkout()" class="px-2.5 py-1 rounded-full bg-bg border border-borderSubtle text-[11px] font-semibold text-stoneAccent hover:bg-cardHover transition">
-                + Add Exercise
-              </button>
-            </div>
-
-            <div class="space-y-2">
-              ${state.workouts.map((w, idx) => `
-                <div class="bg-bg border border-borderSubtle rounded-2xl p-2.5 flex items-center gap-2">
-                  <input type="text" value="${escapeHtml(w.name)}"
-                    onchange="updateWorkoutField(${idx}, 'name', this.value)"
-                    placeholder="Exercise"
-                    class="flex-1 bg-card border border-borderSubtle rounded-xl px-2.5 py-1.5 text-xs text-textPrimary focus:outline-none focus:border-stoneAccent" />
-                  <input type="text" value="${escapeHtml(w.detail)}"
-                    onchange="updateWorkoutField(${idx}, 'detail', this.value)"
-                    placeholder="3 × 10"
-                    class="w-24 bg-card border border-borderSubtle rounded-xl px-2 py-1.5 text-xs text-textPrimary focus:outline-none focus:border-stoneAccent" />
-                  <button onclick="removeWorkout(${idx})" class="text-xs text-textMuted hover:text-red-500 px-1">✕</button>
-                </div>
-              `).join('')}
-            </div>
-          </section>
-
-          <button onclick="saveState(); showToast('Plan saved!'); switchTab('plan');"
+          <button onclick="saveState(); showToast('Weekly plan saved!'); switchTab('plan');"
             class="w-full py-3.5 rounded-2xl bg-stoneAccent text-white font-semibold text-sm shadow-md shadow-stoneAccent/20 hover:opacity-95 transition">
             Save & View Plan
           </button>
         </div>
       `;
+    }
+
+    function updateDayFocus(value) {
+      const dayWorkout = getActiveDayWorkout();
+      dayWorkout.focus = value;
+      saveState();
     }
 
     function updateMealField(idx, field, value) {
@@ -1556,13 +1718,15 @@ Give practical, safe, concise advice tailored specifically to their question and
     }
 
     function updateWorkoutField(idx, field, value) {
-      if (!state.workouts[idx]) return;
-      state.workouts[idx][field] = value;
+      const dayWorkout = getActiveDayWorkout();
+      if (!dayWorkout.exercises[idx]) return;
+      dayWorkout.exercises[idx][field] = value;
       saveState();
     }
 
     function addNewWorkout() {
-      state.workouts.push({
+      const dayWorkout = getActiveDayWorkout();
+      dayWorkout.exercises.push({
         id: 'w_' + Date.now(),
         name: 'New Exercise',
         detail: '3 × 10 reps',
@@ -1574,7 +1738,8 @@ Give practical, safe, concise advice tailored specifically to their question and
     }
 
     function removeWorkout(idx) {
-      state.workouts.splice(idx, 1);
+      const dayWorkout = getActiveDayWorkout();
+      dayWorkout.exercises.splice(idx, 1);
       saveState();
       render();
       showToast('Exercise removed');
@@ -1594,14 +1759,20 @@ Give practical, safe, concise advice tailored specifically to their question and
       const prompt = `
 You are an adaptive fitness & nutrition AI coach.
 Here is the user's current plan in JSON:
-${JSON.stringify({ meals: state.meals, workouts: state.workouts })}
+${JSON.stringify({
+  meals: state.meals,
+  selectedDay: state.selectedDay,
+  weeklyWorkouts: state.weeklyWorkouts
+})}
 
 User request: "${userRequest}"
 
 Rules:
-1. Edit the meals and/or workouts to match the user's request, condition, and available ingredients/equipment.
+1. Edit the meals (daily diet shared across all days) and/or weeklyWorkouts (keyed by Mon, Tue, Wed, Thu, Fri, Sat, Sun) to match the user's request, available ingredients, and equipment.
 2. Default to simple, affordable everyday home staples (eggs, chicken, paneer, dal, rice, roti/bhakri, oats, bananas, peanut butter) instead of fancy items like Greek yogurt, avocado, or quinoa unless asked.
-3. Preserve the exact keys: meals[] (id, title, subtitle, calories, protein, carbs, fat, logged, ingredients[{name, qty, kcal}]) and workouts[] (id, name, detail, done).
+3. Preserve the exact keys:
+   - meals[]: (id, title, subtitle, calories, protein, carbs, fat, logged, ingredients[{name, qty, kcal}])
+   - weeklyWorkouts: { Mon: { focus, exercises[{ id, name, detail, done }] }, ... Sun }
 4. Return strictly valid JSON only.`;
 
       try {
@@ -1614,11 +1785,11 @@ Rules:
         if (Array.isArray(parsed.meals) && parsed.meals.length) {
           state.meals = parsed.meals;
         }
-        if (Array.isArray(parsed.workouts) && parsed.workouts.length) {
-          state.workouts = parsed.workouts;
+        if (parsed.weeklyWorkouts && typeof parsed.weeklyWorkouts === 'object') {
+          state.weeklyWorkouts = cloneWeeklyWorkouts(parsed.weeklyWorkouts);
         }
         saveState();
-        showToast('AI updated your plan!');
+        showToast('AI updated your weekly plan!');
       } catch (err) {
         showToast('Could not update plan: ' + (err?.message || 'Error'));
       } finally {
